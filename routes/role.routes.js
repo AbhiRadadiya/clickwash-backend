@@ -11,5 +11,9 @@ router.post("/",
     auth({ usersAllowed: [ROLE.ADMIN] }),
      VALIDATOR.createRole, APIS.createRole);
 
+/* Get Apis */
+router.get("/", 
+    auth({ usersAllowed: [ROLE.ADMIN, ROLE.USER] }),
+     APIS.getRoles);
 
 module.exports = router;

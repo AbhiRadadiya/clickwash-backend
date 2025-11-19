@@ -1,0 +1,33 @@
+# Project Folder Structure
+
+This document provides an overview of the folder structure for the project.
+```
+/project-root
+|-- /node_modules
+|-- /src
+|   |-- /components
+|   |-- /containers
+|   |-- /services
+|   |-- /utils
+|   |-- index.js
+|-- /public
+|   |-- index.html
+|-- .gitignore
+|-- package.json
+|-- README.md
+```
+## Folder Descriptions
+
+- **/project-root**: The root directory of the project.
+- **/node_modules**: Contains all npm packages installed for the project.
+- **/src**: Source files for the project.
+    - **/components**: React components.
+    - **/containers**: Container components that connect to the Redux store.
+    - **/services**: API service calls.
+    - **/utils**: Utility functions and helpers.
+    - **index.js**: Entry point for the React application.
+- **/public**: Public assets for the project.
+    - **index.html**: The main HTML file for the React application.
+- **.gitignore**: Specifies files and directories to be ignored by Git.
+- **package.json**: Contains project metadata and dependencies.
+- **README.md**: The main documentation file for the project.

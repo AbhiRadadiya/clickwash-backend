@@ -1,25 +1,16 @@
-const mongoose = require("mongoose");
-const {
-  ENUM: { ROLE },
-} = require("../helpers/constant.helper");
+const { Schema, model } = require("mongoose");
 
-const roleSchema = new mongoose.Schema(
-  {
-    name: {
-      type: String,
-      required: true,
-      unique: true,
-      enum: [ROLE.USER, ROLE.SERVICE_PROVIDER, ROLE.ADMIN],
+let roleSchema = new Schema(
+    {
+        name: String,
+        isActive: {
+            type: Boolean,
+            default: true,
+        },
     },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
-  },
-  {
-    timestamps: true,
-    versionKey: false,
-  }
+    { timestamps: true, versionKey: false, }
 );
 
-module.exports = mongoose.model("role", roleSchema, "role");
+let roleModel = model("role", roleSchema, "role");
+
+module.exports = roleModel;

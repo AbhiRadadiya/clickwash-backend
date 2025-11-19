@@ -1,12 +1,11 @@
 const Joi = require("joi");
-const validator = require("../../helpers/validator");
+const validator = require("../../middleware/validator");
 const ObjectId = require('mongoose').Types.ObjectId;
 module.exports = {
 
     create: validator({
         body: Joi.object({
-            fileType: Joi.string().valid("image", "video", "document").required(),
-            filePath: Joi.string().uri().required(),
+
         }),
     }),
 

@@ -1,15 +1,12 @@
-const mongoose = require("mongoose");
-const env = require("./env.config");
-const { logger } = require("../helpers");
+const mongoose = require('mongoose');
 
-const connectDB = mongoose
-  .connect(env.MONGODB_URI)
-  .then(() => {
-    logger.info(`✔ DATABASE CONNECTED: ${env.MONGODB_URI}`);
-  })
-  .catch((error) => {
-    logger.error(`✘ DATABASE CONNECTION FAILED: ${error.message}`);
-    throw error;
-  });
+mongoose.set('strictQuery', true);
 
-module.exports = connectDB;
+const connect = new Promise((resolve, reject) =>
+    mongoose
+        .connect(require('./env.config').MONGODB_URI)
+        .then(() => resolve(mongoose.connection))
+        .catch((error) => reject(error))
+);
+
+module.exports = connect;

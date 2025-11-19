@@ -1,10 +1,11 @@
-const mongoose = require("mongoose");
+const { Schema, model } = require("mongoose");
+const {VEHICLE_TYPE} = require("../json/enums.json");
 
-const vehicleBrandSchema = new mongoose.Schema(
+const vehicleBrandSchema = new Schema(
   {
     name: {
       type: String,
-      required: [true, "Brand name is required"],
+      required: true,
       trim: true,
     },
     image: {
@@ -14,7 +15,7 @@ const vehicleBrandSchema = new mongoose.Schema(
     vehicleType: {
       type: String,
       required: true,
-      enum: ["four_wheeler", "bike"],
+      enum: [VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE],
     },
     isActive: {
       type: Boolean,
@@ -30,8 +31,4 @@ const vehicleBrandSchema = new mongoose.Schema(
 // Index for faster queries
 vehicleBrandSchema.index({ vehicleType: 1, isActive: 1 });
 
-module.exports = mongoose.model(
-  "vehicleBrand",
-  vehicleBrandSchema,
-  "vehicleBrand"
-);
+module.exports = model("vehicleBrand", vehicleBrandSchema, "vehicleBrand");

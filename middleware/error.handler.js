@@ -1,55 +1,68 @@
-const { logger } = require("../helpers");
-const { response } = require("../helpers");
+const { MulterError } = require('multer');
+const { JsonWebTokenError, NotBeforeError, TokenExpiredError } = require('jsonwebtoken');
+const {
+    Error: {
+        CastError, StrictModeError, OverwriteModelError,
+        DivergentArrayError, VersionError, ValidationError,
+        DocumentNotFoundError, MongooseServerSelectionError, ValidatorError,
+        MissingSchemaError, StrictPopulateError, ParallelSaveError,
+    },
+} = require('mongoose');
 
-module.exports = (err, req, res, next) => {
-  logger.error(`✘  ERROR: ${err.message}\n${err.stack}`);
+const { response, logger } = require('../helpers');
+const messages = require('../json/message.json');
 
-  // Mongoose bad ObjectId
-  if (err.name === "CastError") {
-    return response.BAD_REQUEST({
-      res,
-      message: "Resource not found",
-    });
-  }
+module.exports = async (error, req, res, next) => {
+    if (error instanceof JsonWebTokenError || error instanceof NotBeforeError || error instanceof TokenExpiredError)
+        response.UNAUTHORIZED({
+            res,
+            message: messages.UNAUTHORIZED,
+            payload: { context: error.message },
+        });
 
-  // Mongoose duplicate key
-  if (err.code === 11000) {
-    const field = Object.keys(err.keyValue)[0];
-    return response.DUPLICATE_VALUE({
-      res,
-      message: `${
-        field.charAt(0).toUpperCase() + field.slice(1)
-      } already exists`,
-    });
-  }
+    else if (error instanceof MulterError)
+        response.BAD_REQUEST({
+            res,
+            message: messages.FILE_UPLOAD_FAILED,
+            payload: { context: error.code },
+        });
 
-  // Mongoose validation error
-  if (err.name === "ValidationError") {
-    const errors = Object.values(err.errors).map((val) => val.message);
-    return response.VALIDATION_ERROR({
-      res,
-      message: errors[0] || "Validation error",
-    });
-  }
+    else if (
+        error instanceof DivergentArrayError ||      error instanceof VersionError ||
+        error instanceof DocumentNotFoundError ||    error instanceof MongooseServerSelectionError ||
+        error instanceof MissingSchemaError ||       error instanceof StrictPopulateError ||
+        error instanceof OverwriteModelError ||      error instanceof ValidationError ||
+        error instanceof ParallelSaveError ||        error instanceof ValidatorError ||
+        error instanceof StrictModeError ||          error instanceof CastError ||
+        /Mongo/gi.test(error.name)
+    ) {
+        response.BAD_REQUEST({
+            res,
+            message: messages.FAILED,
+            payload: { context: error.message },
+        });
+    }
 
-  // JWT errors
-  if (err.name === "JsonWebTokenError") {
-    return response.UNAUTHORIZED({
-      res,
-      message: "Invalid token",
-    });
-  }
+    else if (/Stripe/gi.test(error.type))
+        response.BAD_REQUEST({
+            res,
+            message: messages.FAILED,
+            payload: { context: error.message },
+        });
 
-  if (err.name === "TokenExpiredError") {
-    return response.UNAUTHORIZED({
-      res,
-      message: "Token expired",
-    });
-  }
+    else if (/entity.parse.failed/gi.test(error.type))
+        response.BAD_REQUEST({
+            res,
+            message: messages.FAILED,
+            payload: { context: error.message, error },
+        });
 
-  // Default error
-  return response.INTERNAL_SERVER_ERROR({
-    res,
-    message: err.message || "Internal server error",
-  });
+    else
+        response.INTERNAL_SERVER_ERROR({
+            res,
+            message: messages.INTERNAL_SERVER_ERROR,
+            payload: { context: error.message, error },
+        });
+
+    return logger.error(error);
 };

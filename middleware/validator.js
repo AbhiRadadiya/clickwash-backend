@@ -1,6 +1,6 @@
 const { response, logger } = require('../helpers');
 
-module.exports = (schema) => async (req, res, next) => {
+module.exports = (schema, options) => async (req, res, next) => {
 
     const paths = Object.keys(schema);
     if (!paths.length) return next();

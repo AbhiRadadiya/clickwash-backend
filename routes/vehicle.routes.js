@@ -1,15 +1,22 @@
 const express = require("express");
 const router = express.Router();
-const {
-  VEHICLE: { VALIDATOR, APIS },
-} = require("../controllers");
-const { constants: { ENUM: { ROLE } } } = require("../helpers");
 const {auth} = require("../middleware/auth");
+const { USER_TYPE: { ADMIN } } = require("../json/enums.json");
+const { VEHICLE_BRAND: { VALIDATOR, APIS } } = require("../controllers");
+const { VEHICLE_MODAL: { VALIDATOR: VALIDATOR_MODAL, APIS: APIS_MODAL } } = require("../controllers");
 
-router.get("/brands", VALIDATOR.getVehicleBrandsSchema, APIS.getVehicleBrands);
-router.get("/models", VALIDATOR.getVehicleModelsSchema, APIS.getVehicleModels);
+// Brand Apis
+router.post("/brands", auth({ usersAllowed: [ADMIN] }), VALIDATOR.create, APIS.createVehicleBrand )
+router.get("/brands", auth({ usersAllowed: ["*"] }), VALIDATOR.fetch, APIS.getVehicleBrand )
+router.put("/brands/:_id", auth({ usersAllowed: [ADMIN] }), VALIDATOR.update, APIS.updateVehicleBrand )
+router.delete("/brands/:_id", auth({ usersAllowed: [ADMIN] }), VALIDATOR.delete, APIS.deleteVehicleBrand )
 
-// route for crud and also make sure only admin can access these apis
-router.post("/brands",auth({ usersAllowed: [ROLE.ADMIN] }), VALIDATOR.createVehicleBrand, APIS.createVehicleBrand);
+// vehicle modals Apis
+
+router.post("/modals", auth({ usersAllowed: [ADMIN] }), VALIDATOR_MODAL.create, APIS_MODAL.createVehicleModal )
+router.get("/modals", auth({ usersAllowed: ["*"] }), VALIDATOR_MODAL.fetch, APIS_MODAL.getVehicleModal )
+router.put("/modals/:_id", auth({ usersAllowed: [ADMIN] }), VALIDATOR_MODAL.update, APIS_MODAL.updateVehicleModal )
+router.delete("/modals/:_id", auth({ usersAllowed: [ADMIN] }), VALIDATOR_MODAL.delete, APIS_MODAL.deleteVehicleModal )
+
 
 module.exports = router;

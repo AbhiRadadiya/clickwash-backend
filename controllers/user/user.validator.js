@@ -1,130 +1,127 @@
 const Joi = require("joi");
-const { validator } = require("../../helpers");
+const ObjectId = require('mongoose').Types.ObjectId;
+const validator = require("../../middleware/validator");
+const { ROLE_FOR_SIGNUP } = require('../../json/enums.json');
 
 module.exports = {
-  sendOTPSchema: validator({
-    body: Joi.object({
-      mobileNo: Joi.string().required().messages({
-        "any.required": "Mobile number is required",
-      }),
-      role: Joi.string()
-        .valid("user", "service_provider", "admin")
-        .required()
-        .messages({
-          "any.only": "Role must be user, service_provider, or admin",
-          "any.required": "Role is required",
+
+    signup: validator({
+        body: Joi.object({
+            firstName: Joi.string().required(),
+            lastName: Joi.string().required(),
+            password: Joi.string().required(),
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/).required(),
+            role: Joi.string().valid(...Object.values(ROLE_FOR_SIGNUP)).required(),
+            city: Joi.string(),
+            state: Joi.string(),
         }),
     }),
-  }),
 
-  verifyOTPSchema: validator({
-    body: Joi.object({
-      mobileNo: Joi.string().required().messages({
-        "any.required": "Mobile number is required",
-      }),
-      otp: Joi.string()
-        .length(6)
-        .pattern(/^[0-9]{6}$/)
-        .required()
-        .messages({
-          "string.length": "OTP must be 6 digits",
-          "string.pattern.base": "OTP must contain only numbers",
-          "any.required": "OTP is required",
+
+    signIn: validator({
+        body: Joi.object({
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/).required(),
+            password: Joi.string().required(),
         }),
     }),
-  }),
 
-  serviceProviderLoginSchema: validator({
-    body: Joi.object({
-      email: Joi.string().email().required().messages({
-        "string.email": "Please provide a valid email",
-        "any.required": "Email is required",
-      }),
-      password: Joi.string().required().messages({
-        "any.required": "Password is required",
-      }),
+    sendOtp: validator({
+        body: Joi.object({
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/).required(),
+        }),
     }),
-  }),
 
-  createServiceProviderSchema: validator(
-    {
-      body: Joi.object({
-        name: Joi.string().min(2).required(),
-        mobileNo: Joi.string()
-          .pattern(/^[0-9]{10}$/)
-          .required(),
-        email: Joi.string().email().optional().allow(""),
-        password: Joi.string().min(6).required(),
-        vehicleInfo: Joi.object({
-          vehicleNumber: Joi.string().optional(),
-          vehicleType: Joi.string().valid("car", "bike", "both").optional(),
-        }).optional(),
-      }),
-    },
-    { isProtected: true }
-  ),
+    mobileNoChecker: validator({
+        body: Joi.object({
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/).required(),
+        }),
+    }),
 
-  updateProfileSchema: validator(
-    {
-      body: Joi.object({
-        name: Joi.string().min(2).optional(),
-        mobileNo: Joi.string()
-          .pattern(/^[0-9]{10}$/)
-          .optional(),
-        profileImage: Joi.string().uri().optional(),
-        address: Joi.object({
-          street: Joi.string().optional(),
-          city: Joi.string().optional(),
-          state: Joi.string().optional(),
-          zipCode: Joi.string().optional(),
-          coordinates: Joi.object({
-            latitude: Joi.number().optional(),
-            longitude: Joi.number().optional(),
-          }).optional(),
-        }).optional(),
-      }),
-    },
-    { isProtected: true }
-  ),
 
-  changePasswordSchema: validator(
-    {
-      body: Joi.object({
-        currentPassword: Joi.string().required(),
-        newPassword: Joi.string().min(6).required(),
-      }),
-    },
-    { isProtected: true }
-  ),
+    forgot: validator({
+        body: Joi.object({
+            userName: Joi.string().trim(),
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/),
+        }),
+    }),
 
-  selectVehicleTypeSchema: validator(
-    {
-      body: Joi.object({
-        vehicleType: Joi.string().valid("four_wheeler", "bike").required(),
-      }),
-    },
-    { isProtected: true }
-  ),
 
-  selectVehicleBrandSchema: validator(
-    {
-      body: Joi.object({
-        brandId: Joi.string()
-          .pattern(/^[0-9a-fA-F]{24}$/)
-          .required(),
-      }),
-    },
-    { isProtected: true }
-  ),
+    verifyOtp: validator({
+        body: Joi.object({
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/),
+            otp: Joi.string().required(),
+        }),
+    }),
 
-  selectVehicleModelSchema: validator(
-    {
-      body: Joi.object({
-        modelId: Joi.string()
-          .pattern(/^[0-9a-fA-F]{24}$/)
-          .required(),
-      }),
-    },
-    { isProtected: true }
-  ),
+
+    resetForgotPassword: validator({
+        body: Joi.object({
+            password: Joi.string().required(),
+        })
+    }),
+    setForgotPasswordRequest: validator({
+        body: Joi.object({
+            // userName: Joi.string().trim(),
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/).required(),
+        })
+    }),
+
+    changePassword: validator({
+        body: Joi.object({
+            oldPassword: Joi.string().required(),
+            newPassword: Joi.string().required(),
+        }),
+    }),
+
+    logout: validator({
+        body: Joi.object({
+            userName: Joi.string().trim().required(),
+        }),
+    }),
+
+
+    update: validator({
+        body: Joi.object({
+            userName: Joi.string().trim(),
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/),
+            city: Joi.string(),
+            state: Joi.string(),
+            isActive: Joi.boolean()
+        }),
+        params: Joi.object({
+            _id: Joi.string()
+                .pattern(/^[0-9a-fA-F]{24}$/)
+                .required(),
+        }),
+    }),
+
+
+    toggleActive: validator({
+        params: Joi.object({
+            _id: Joi.string()
+                .pattern(/^[0-9a-fA-F]{24}$/)
+                .message("Invalid ID")
+                .required(),
+        }),
+    }),
+
+
+    fetch: validator({
+        query: Joi.object({
+            page: Joi.number().default(1),
+            limit: Joi.number().default(1000),
+            sortBy: Joi.string().default('createdAt'),
+            sortOrder: Joi.string().valid('1', '-1').default('-1'),
+            search: Joi.string(),
+            isAll: Joi.boolean(),
+
+            _id: Joi.string()
+                .pattern(/^[0-9a-fA-F]{24}$/)
+                .message("Invalid ID")
+                .custom((value, helpers) => new ObjectId(value)),
+            mobileNo: Joi.string().length(10).pattern(/^[0-9]+$/),
+            userName: Joi.string().trim(),
+        }),
+    }),
+
 };

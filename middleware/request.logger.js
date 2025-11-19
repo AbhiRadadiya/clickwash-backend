@@ -1,23 +1,12 @@
-const { v4: uuidv4 } = require("uuid");
-const { logger, common } = require("../helpers");
+const { logger } = require('../helpers');
+const { randomBytes } = require('crypto');
 
 module.exports = (req, res, next) => {
-  res.reqReceiveTime = Date.now();
-  res.reqId = uuidv4();
-  res.method = req.method;
-  res.originalUrl = req.originalUrl;
-
-  logger.info(
-    `[REQUEST] [ID: ${res.reqId}] [${req.method}] ${req.originalUrl}`
-  );
-
-  if (req.body && Object.keys(req.body).length > 0) {
-    logger.verbose(
-      `[BODY] [ID: ${res.reqId}] [${req.method}] ${
-        req.originalUrl
-      } [CONTENT: ${JSON.stringify(req.body)}]`
-    );
-  }
-
-  next();
+    res.reqId = randomBytes(4).toString('hex');
+    res.reqReceiveTime = Date.now();
+    const { method, originalUrl } = req;
+    res.originalUrl = originalUrl;
+    res.method = method;
+    logger.info(`[REQUEST] [ID: ${res.reqId}] [${method}] ${originalUrl}`);
+    next();
 };

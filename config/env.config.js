@@ -1,14 +1,44 @@
-require("dotenv").config();
+const Joi = require('joi');
+require('dotenv').config();
+const { logger } = require('../helpers');
 
-module.exports = {
-  PORT: process.env.PORT,
-  NODE_ENV: process.env.NODE_ENV,
-  PROJECT_NAME: "ClickWash",
-  MONGODB_URI: process.env.MONGODB_URI,
-  JWT_SECRET:
-    process.env.JWT_SECRET,
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRE,
-  BASE_URL: `/api/${process.env.API_VERSION}`,
-  API_VERSION: process.env.API_VERSION,
-  JSON_BODY_LIMIT: "10mb",
-};
+const envschema = Joi.object({
+    PROJECT_NAME: Joi.string().trim().required(),
+    NODE_ENV: Joi.string().trim().required(),
+    LOG_REQUEST_DATA: Joi.boolean(),
+    PORT: Joi.number().required(),
+
+    JSON_BODY_LIMIT: Joi.string().trim().required(),
+
+    MONGODB_URI: Joi.string().trim().required(),
+    BACKEND_URL: Joi.string().trim().required(),
+
+    BASE_URL: Joi.string().trim().default(`/api/v1`),
+
+    JWT_SECRET: Joi.string().trim().required(),
+    JWT_EXPIRES_IN: Joi.string().trim().required().custom((value, helpers) => {
+        // return value in seconds [number]
+        if (!isNaN(value)) return value;
+        if (value.includes('d')) return +value.replace('d', '') * 24 * 60 * 60;
+        if (value.includes('h')) return +value.replace('h', '') * 60 * 60;
+        if (value.includes('m')) return +value.replace('m', '') * 60;
+        if (value.includes('s')) return +value.replace('s', '');
+        return helpers.error('any.invalid');
+    }, 'custom validation'),
+
+    ACCESSKEYID: Joi.string().trim(),
+    SECRET_KEY: Joi.string().trim(),
+    REGION: Joi.string().trim(),
+    BUCKET: Joi.string().trim(),
+    FCM_SERVER_KEY: Joi.string().trim(),
+});
+
+const { value: vars, error } = envschema.validate(process.env, { allowUnknown: false, stripUnknown: true, abortEarly: false });
+
+if (error) {
+    logger.error('✘ ENV VARIABLE(S) MISSING');
+    throw new Error(error); //! this will stop the server if any env variable is missing
+}
+else logger.info(`✔ ENV VARIABLES LOADED`);
+
+module.exports = vars;

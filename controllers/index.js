@@ -1,31 +1,28 @@
-
 module.exports = {
-  USER : {
-    VALIDATOR: require("./user/user.validator"),
-    APIS: require("./user/user.controller"),
-  },
- 
-    VEHICLE : {
-    VALIDATOR: require("./vehicle/vehicle.validator"),
-    APIS: require("./vehicle/vehicle.controller"),
-  },
 
-  ROLE : {
-    VALIDATOR: require("./role/role.validator"),
-    APIS: require("./role/role.controller"),
-  },
-  
-  SERVICE : {
-    VALIDATOR: require("./service/service.validator"),
-    APIS: require("./service/service.controller"),
-  },
-  BOOKING : {
-    VALIDATOR: require("./booking/booking.validator"),
-    APIS: require("./booking/booking.controller"),
-  },
+    ROLE: {
+        APIS: require("./role/role.controller"),
+        VALIDATOR: require("./role/role.validator"),
+    },
+    USER: {
+        APIS: require("./user/user.controller"),
+        VALIDATOR: require("./user/user.validator"),
+    },
+    UPLOAD: {
+        APIS: require("./upload/upload.controller"),
+        VALIDATOR: require("./upload/upload.validator"),
+    },
+    CONTACTUS: {
+        APIS: require("./contactus/contactus.controller"),
+        VALIDATOR: require("./contactus/contactus.validator")
+    },
+    VEHICLE_BRAND: {
+        APIS: require("./vehicleBrand/vehicleBrand.controller"),
+        VALIDATOR: require("./vehicleBrand/vehicleBrand.validator"),
+    },
 
-  UPLOAD : {
-    VALIDATOR: require("./upload/upload.validator"),
-    APIS: require("./upload/upload.controller"),
-  },
+    VEHICLE_MODAL: {
+        APIS: require("./vehicleModal/vehicleModal.controller"),
+        VALIDATOR: require("./vehicleModal/vehicleModal.validator"),
+    },
 };

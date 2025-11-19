@@ -1,107 +1,44 @@
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
+const { Schema, model } = require("mongoose");
 const { logger } = require("../helpers");
+const bcrypt = require("bcryptjs");
 
-const userSchema = new mongoose.Schema(
+const userSchema = new Schema(
   {
-    name: {
-      type: String,
-      trim: true,
-    },
-    email: {
-      type: String,
-      lowercase: true,
-      sparse: true,
-      match: [
-        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
-        "Please provide a valid email",
-      ],
-    },
-    mobileNo: {
-      type: String,
-      unique: true,
-    },
-    password: {
-      type: String,
-      minlength: [6, "Password must be at least 6 characters"],
-      select: false,
-    },
+    firstName: { type: String },
+    lastName: { type: String },
+    mobileNo: { type: String, unique: true, required: true },
+    password: String,
+    roleId: { type: Schema.Types.ObjectId, ref: "role", required: true },
+    city: String,
+    state: String,
+    language: { type: String, default: "English" },
+    languageCode: { type: String, default: "en" },
     otp: {
-      code: {
-        type: String,
-        select: false,
-      },
-      expiresAt: {
-        type: Date,
-        select: false,
-      },
-    },
-    role: {
-      type: mongoose.Schema.Types.String,
-      ref: "role",
-      required: true,
-    },
-    profileImage: {
-      type: String,
-      default: "",
-    },
-    address: {
-      street: String,
-      city: String,
-      state: String,
-      zipCode: String,
-      coordinates: {
-        latitude: Number,
-        longitude: Number,
-      },
+      code: String,
+      expireAt: Date,
     },
     // Customer vehicle information
-    customerVehicle: {
-      vehicleType: {
-        type: String,
-        enum: ["four_wheeler", "bike"],
+    customerVehicle: [
+      {
+        vehicleType: {
+          type: String,
+          enum: ["four_wheeler", "bike"],
+        },
+        brand: {
+          type: Schema.Types.ObjectId,
+          ref: "vehicleBrand",
+        },
+        model: {
+          type: Schema.Types.ObjectId,
+          ref: "vehicleModel",
+        },
       },
-      brand: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "vehicleBrand",
-      },
-      model: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "vehicleModel",
-      },
-    },
-    // Service Provider specific fields
-    vehicleInfo: {
-      vehicleNumber: String,
-      vehicleType: String,
-    },
-    documents: {
-      idProof: String,
-      drivingLicense: String,
-    },
-    isVerified: {
-      type: Boolean,
-      default: false,
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
-    },
-    rating: {
-      average: {
-        type: Number,
-        default: 0,
-      },
-      count: {
-        type: Number,
-        default: 0,
-      },
-    },
+    ],
+    isVerified: { type: Boolean, default: false },
+    notificationTopics: [{ type: String, default: ["notify_all"] }],
+    isActive: { type: Boolean, default: true },
   },
-  {
-    timestamps: true,
-    versionKey: false,
-  }
+  { timestamps: true, versionKey: false }
 );
 
 // Encrypt password before saving (only if password exists and is modified)
@@ -119,12 +56,6 @@ userSchema.pre("save", async function (next) {
   }
 });
 
-// Compare password method
-userSchema.methods.comparePassword = async function (enteredPassword) {
-  return await bcrypt.compare(enteredPassword, this.password);
-};
-
-// Remove password from JSON output
 userSchema.set("toJSON", {
   transform: function (doc, ret, opt) {
     delete ret["password"];
@@ -132,4 +63,5 @@ userSchema.set("toJSON", {
   },
 });
 
-module.exports = mongoose.model("user", userSchema, "user");
+let userModel = model("user", userSchema, "user");
+module.exports = userModel;

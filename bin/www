@@ -1,77 +1,76 @@
-#!/usr/bin/env node
-
 const app = require("../app");
 const http = require("http");
-const env = require("../config/env.config");
+const env = require('../config/env.config');
 const connectdb = require("../config/db.config");
-const { logger } = require("../helpers");
+const { logger, cron } = require('../helpers');
 
 // Get port from environment and store in Express.
 const port = normalizePort(env.PORT);
-app.set("port", port);
+app.set('port', port);
 
 // Create HTTP server.
 const server = http.createServer(app);
 
-connectdb
-  .then((connection) => {
+connectdb.then((connection) => {
+    logger.info(`✔ DATABASE CONNECTED`);
+
     server.listen(port);
-    server.on("error", onError);
-    server.on("listening", onListening);
-  })
-  .catch((error) => {
-    logger.error("✘ DATABASE CONNECTION FAILED");
+    server.on('error', onError);
+    server.on('listening', onListening);
+
+}).catch((error) => {
+    logger.error('✘ DATABASE CONNECTION FAILED');
     throw error; //! this will stop the server if database connection failed
-  });
+});
 
 // Normalize a port into a number, string, or false.
 function normalizePort(val) {
-  var port = parseInt(val, 10);
+    var port = parseInt(val, 10);
 
-  if (isNaN(port)) {
-    // named pipe
-    return val;
-  }
+    if (isNaN(port)) {
+        // named pipe
+        return val;
+    }
 
-  if (port >= 0) {
-    // port number
-    return port;
-  }
+    if (port >= 0) {
+        // port number
+        return port;
+    }
 
-  return false;
+    return false;
 }
 
 // Event listener for HTTP server 'error' event.
 function onError(error) {
-  if (error.syscall !== "listen") {
-    throw error;
-  }
+    if (error.syscall !== "listen") {
+        throw error;
+    }
 
-  var bind = typeof port === "string" ? "Pipe " + port : "Port " + port;
+    var bind = typeof port === "string" ? "Pipe " + port : "Port " + port;
 
-  // handle specific listen errors with friendly messages
-  switch (error.code) {
-    case "EACCES":
-      console.error(bind + " requires elevated privileges");
-      process.exit(1);
-      break;
-    case "EADDRINUSE":
-      console.error(bind + " is already in use");
-      process.exit(1);
-      break;
-    default:
-      throw error;
-  }
+    // handle specific listen errors with friendly messages
+    switch (error.code) {
+        case "EACCES":
+            console.error(bind + " requires elevated privileges");
+            process.exit(1);
+            break;
+        case "EADDRINUSE":
+            console.error(bind + " is already in use");
+            process.exit(1);
+            break;
+        default:
+            throw error;
+    }
 }
 
 // Event listener for HTTP server 'listening' event.
 async function onListening() {
-  logger.info(`🚀 Server running in ${env.NODE_ENV} mode on port ${port} API URL: http://localhost:${port}${env.BASE_URL}`);
-}
+    logger.verbose("Server running on http://127.0.0.1:" + port + "/api/v1");
 
-// Handle unhandled promise rejections
-process.on("unhandledRejection", (err, promise) => {
-  logger.error(`❌ Error: ${err.message}`);
-  // Close server & exit process
-  server.close(() => process.exit(1));
-});
+    // const io = new Server(server, {
+    //   cors: {
+    //     origin: "*", // allow to server to accept request from different origin
+    //   },
+    // });
+    // require("../controllers/chat/chat.socket")(io);
+}
