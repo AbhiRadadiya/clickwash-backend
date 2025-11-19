@@ -8,5 +8,6 @@ app.use("/role", require("./role.routes"));
 app.use("/services", require("./service.routes"));
 app.use("/bookings", require("./booking.routes"));
 app.use("/vehicles", require("./vehicle.routes"));
+app.use("/upload", require("./upload.routes"));
 
 module.exports = app;

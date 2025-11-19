@@ -80,14 +80,14 @@ GET /health
 
 ### Bookings
 
-- `POST /api/v1/bookings` - Create booking (customer)
+- `POST /api/v1/bookings` - Create booking (user)
 - `GET /api/v1/bookings` - Get bookings (filtered by role)
 - `GET /api/v1/bookings/:id` - Get booking details
 - `GET /api/v1/bookings/stats` - Get booking statistics
 - `PUT /api/v1/bookings/:id/status` - Update booking status (provider/admin)
 - `PUT /api/v1/bookings/:id/assign` - Assign service provider (admin)
-- `PUT /api/v1/bookings/:id/cancel` - Cancel booking (customer/admin)
-- `PUT /api/v1/bookings/:id/rating` - Add rating (customer)
+- `PUT /api/v1/bookings/:id/cancel` - Cancel booking (user/admin)
+- `PUT /api/v1/bookings/:id/rating` - Add rating (user)
 
 ## Project Structure
 
@@ -141,7 +141,7 @@ backend/
 ### User
 
 - name, email, mobileNo, password
-- role (customer, service_provider, admin)
+- role (user, service_provider, admin)
 - address, profileImage
 - rating (for service providers)
 - isVerified, isActive
@@ -157,7 +157,7 @@ backend/
 
 ### Booking
 
-- customer, serviceProvider, service
+- user, serviceProvider, service
 - vehicleType, vehicleDetails
 - scheduledDate, scheduledTime
 - address, status
@@ -209,7 +209,7 @@ npm run dev
 # Register
 curl -X POST http://localhost:5000/api/v1/auth/register \
   -H "Content-Type: application/json" \
-  -d '{"name":"Test User","email":"test@test.com","mobileNo":"1234567890","password":"password123","role":"customer"}'
+  -d '{"name":"Test User","email":"test@test.com","mobileNo":"1234567890","password":"password123","role":"user"}'
 
 # Login
 curl -X POST http://localhost:5000/api/v1/auth/login \

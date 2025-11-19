@@ -12,14 +12,14 @@ http://localhost:5050/api/v1
 
 **Endpoint:** `POST /auth/send-otp`
 
-**Description:** Sends OTP to customer's mobileNo number. Creates new user if doesn't exist.
+**Description:** Sends OTP to user's mobileNo number. Creates new user if doesn't exist.
 
 **Request Body:**
 
 ```json
 {
   "mobileNo": "9876543210",
-  "role": "customer"
+  "role": "user"
 }
 ```
 
@@ -63,7 +63,7 @@ http://localhost:5050/api/v1
     "user": {
       "_id": "...",
       "mobileNo": "9876543210",
-      "role": "customer",
+      "role": "user",
       "isVerified": true,
       "customerVehicle": {}
     },
@@ -382,7 +382,7 @@ Authorization: Bearer <token>
     "mobileNo": "9876543210",
     "role": {
       "_id": "...",
-      "name": "customer"
+      "name": "user"
     },
     "customerVehicle": {
       "vehicleType": "four_wheeler",
@@ -402,7 +402,7 @@ Authorization: Bearer <token>
 ```
 ┌─────────────────────────────────────────────────────────┐
 │                  Login/SignUp Screen                     │
-│  1. Enter mobileNo number + select role (customer)         │
+│  1. Enter mobileNo number + select role (user)         │
 │  2. POST /auth/send-otp                                  │
 └───────────────────────┬─────────────────────────────────┘
                         │
@@ -470,7 +470,7 @@ Authorization: Bearer <token>
 Run these commands to seed the database:
 
 ```bash
-# Seed roles (customer, service_provider, admin)
+# Seed roles (user, service_provider, admin)
 npm run seed:roles
 
 # Seed vehicle brands and models

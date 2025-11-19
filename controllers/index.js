@@ -23,4 +23,9 @@ module.exports = {
     VALIDATOR: require("./booking/booking.validator"),
     APIS: require("./booking/booking.controller"),
   },
+
+  UPLOAD : {
+    VALIDATOR: require("./upload/upload.validator"),
+    APIS: require("./upload/upload.controller"),
+  },
 };

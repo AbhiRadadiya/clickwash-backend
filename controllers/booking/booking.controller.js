@@ -40,7 +40,7 @@ module.exports = exports = {
 
     // Create booking
     const booking = await DB.booking.create({
-      customer: req.user._id,
+      user: req.user._id,
       service: serviceId,
       vehicleType,
       vehicleDetails,
@@ -53,7 +53,7 @@ module.exports = exports = {
 
     const populatedBooking = await DB.booking
       .findById(booking._id)
-      .populate("customer", "name email mobileNo")
+      .populate("user", "name email mobileNo")
       .populate("service", "name description duration");
 
     return response.OK({
@@ -73,8 +73,8 @@ module.exports = exports = {
 
     // Role-based filtering
     const userRole = req.user.role?.name;
-    if (userRole === ROLE.CUSTOMER) {
-      query.customer = req.user._id;
+    if (userRole === ROLE.USER) {
+      query.user = req.user._id;
     } else if (userRole === ROLE.SERVICE_PROVIDER) {
       query.serviceProvider = req.user._id;
     }
@@ -94,7 +94,7 @@ module.exports = exports = {
 
     const bookings = await DB.booking
       .find(query)
-      .populate("customer", "name email mobileNo profileImage")
+      .populate("user", "name email mobileNo profileImage")
       .populate("serviceProvider", "name email mobileNo profileImage rating")
       .populate("service", "name description duration price")
       .sort("-createdAt")
@@ -116,7 +116,7 @@ module.exports = exports = {
   getBooking: asyncHandler(async (req, res) => {
     const booking = await DB.booking
       .findById(req.params.id)
-      .populate("customer", "name email mobileNo profileImage address")
+      .populate("user", "name email mobileNo profileImage address")
       .populate(
         "serviceProvider",
         "name email mobileNo profileImage rating vehicleInfo"
@@ -131,7 +131,7 @@ module.exports = exports = {
     const userRole = req.user.role?.name;
     if (
       userRole !== ROLE.ADMIN &&
-      booking.customer._id.toString() !== req.user._id.toString() &&
+      booking.user._id.toString() !== req.user._id.toString() &&
       (!booking.serviceProvider ||
         booking.serviceProvider._id.toString() !== req.user._id.toString())
     ) {
@@ -175,7 +175,7 @@ module.exports = exports = {
 
     const updatedBooking = await DB.booking
       .findById(booking._id)
-      .populate("customer", "name email mobileNo")
+      .populate("user", "name email mobileNo")
       .populate("serviceProvider", "name email mobileNo")
       .populate("service", "name");
 
@@ -219,7 +219,7 @@ module.exports = exports = {
 
     const updatedBooking = await DB.booking
       .findById(booking._id)
-      .populate("customer", "name email mobileNo")
+      .populate("user", "name email mobileNo")
       .populate("serviceProvider", "name email mobileNo rating")
       .populate("service", "name");
 
@@ -243,7 +243,7 @@ module.exports = exports = {
     const userRole = req.user.role?.name;
     if (
       userRole !== ROLE.ADMIN &&
-      booking.customer.toString() !== req.user._id.toString()
+      booking.user.toString() !== req.user._id.toString()
     ) {
       return response.UNAUTHORIZED({
         res,
@@ -259,7 +259,7 @@ module.exports = exports = {
     }
 
     booking.status = "cancelled";
-    booking.cancellationReason = reason || "Cancelled by customer";
+    booking.cancellationReason = reason || "Cancelled by user";
     await booking.save();
 
     return response.OK({
@@ -279,7 +279,7 @@ module.exports = exports = {
     }
 
     // Check authorization
-    if (booking.customer.toString() !== req.user._id.toString()) {
+    if (booking.user.toString() !== req.user._id.toString()) {
       return response.UNAUTHORIZED({
         res,
         message: messages.UNAUTHORIZED,
@@ -326,8 +326,8 @@ module.exports = exports = {
     let query = {};
 
     const userRole = req.user.role?.name;
-    if (userRole === ROLE.CUSTOMER) {
-      query.customer = req.user._id;
+    if (userRole === ROLE.USER) {
+      query.user = req.user._id;
     } else if (userRole === ROLE.SERVICE_PROVIDER) {
       query.serviceProvider = req.user._id;
     }

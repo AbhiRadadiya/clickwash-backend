@@ -8,10 +8,10 @@ module.exports = {
         "any.required": "Mobile number is required",
       }),
       role: Joi.string()
-        .valid("customer", "service_provider", "admin")
+        .valid("user", "service_provider", "admin")
         .required()
         .messages({
-          "any.only": "Role must be customer, service_provider, or admin",
+          "any.only": "Role must be user, service_provider, or admin",
           "any.required": "Role is required",
         }),
     }),

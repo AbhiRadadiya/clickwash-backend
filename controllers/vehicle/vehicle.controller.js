@@ -3,6 +3,42 @@ const DB = require("../../models");
 
 module.exports = exports = {
   // Get all vehicle brands by type
+
+  createVehicleBrand: asyncHandler(async (req, res) => {
+    try {
+      const { name, vehicleType, image } = req.body;
+
+      // Check for duplicate brand
+      const existingBrand = await DB.vehicleBrand
+        .findOne({ name: name.trim(), vehicleType, isActive: true })
+        .lean();
+      if (existingBrand) {
+        return response.DUPLICATE_VALUE({
+          res,
+          message: "Vehicle brand already exists",
+        });
+      }
+
+      const newBrand = await DB.vehicleBrand.create({
+        name: name.trim(),
+        vehicleType,
+        image,
+      });
+
+      return response.OK({
+        res,
+        message: "Vehicle brand created successfully",
+        payload: newBrand,
+      });
+    } catch (error) {
+      logger.error(`Create Vehicle Brand Error: ${error.message}`);
+      return response.INTERNAL_SERVER_ERROR({
+        res,
+        message: "Failed to create vehicle brand",
+      });
+    }
+  }),
+
   getVehicleBrands: asyncHandler(async (req, res) => {
     try {
       const { vehicleType } = req.query;

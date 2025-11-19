@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const bookingSchema = new mongoose.Schema(
   {
-    customer: {
+    user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "user",
       required: true,
@@ -104,7 +104,7 @@ const bookingSchema = new mongoose.Schema(
 );
 
 // Index for faster queries
-bookingSchema.index({ customer: 1, createdAt: -1 });
+bookingSchema.index({ user: 1, createdAt: -1 });
 bookingSchema.index({ serviceProvider: 1, createdAt: -1 });
 bookingSchema.index({ status: 1 });
 

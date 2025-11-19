@@ -9,7 +9,7 @@ const roleSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      enum: [ROLE.CUSTOMER, ROLE.SERVICE_PROVIDER, ROLE.ADMIN],
+      enum: [ROLE.USER, ROLE.SERVICE_PROVIDER, ROLE.ADMIN],
     },
     isActive: {
       type: Boolean,
