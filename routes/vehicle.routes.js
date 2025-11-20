@@ -1,13 +1,13 @@
 const express = require("express");
 const router = express.Router();
 const {auth} = require("../middleware/auth");
-const { USER_TYPE: { ADMIN } } = require("../json/enums.json");
+const { USER_TYPE: { ADMIN,USER } } = require("../json/enums.json");
 const { VEHICLE_BRAND: { VALIDATOR, APIS } } = require("../controllers");
 const { VEHICLE_MODAL: { VALIDATOR: VALIDATOR_MODAL, APIS: APIS_MODAL } } = require("../controllers");
 
 // Brand Apis
 router.post("/brands", auth({ usersAllowed: [ADMIN] }), VALIDATOR.create, APIS.createVehicleBrand )
-router.get("/brands", auth({ usersAllowed: ["*"] }), VALIDATOR.fetch, APIS.getVehicleBrand )
+router.get("/brands", auth({ usersAllowed: [USER, ADMIN] }), VALIDATOR.fetch, APIS.getVehicleBrand )
 router.put("/brands/:_id", auth({ usersAllowed: [ADMIN] }), VALIDATOR.update, APIS.updateVehicleBrand )
 router.delete("/brands/:_id", auth({ usersAllowed: [ADMIN] }), VALIDATOR.delete, APIS.deleteVehicleBrand )
 

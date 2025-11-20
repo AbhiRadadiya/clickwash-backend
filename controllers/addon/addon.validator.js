@@ -5,7 +5,9 @@ module.exports = {
   create: validator({
     body: Joi.object({
       name: Joi.string().required(),
-      vehicleType: Joi.string().valid("car", "bike").required(),
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
+        .required(),
       image: Joi.string().optional().allow(""),
       price: Joi.number().min(0).required(),
       isActive: Joi.boolean().optional().default(true),
@@ -15,7 +17,9 @@ module.exports = {
   update: validator({
     body: Joi.object({
       name: Joi.string().optional(),
-      vehicleType: Joi.string().valid("car", "bike").optional(),
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
+        .optional(),
       image: Joi.string().optional().allow(""),
       price: Joi.number().min(0).optional(),
       isActive: Joi.boolean().optional(),
@@ -48,7 +52,9 @@ module.exports = {
         .pattern(/^[0-9a-fA-F]{24}$/)
         .message("Invalid ID")
         .optional(),
-      vehicleType: Joi.string().valid("car", "bike").optional(),
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
+        .optional(),
       isActive: Joi.boolean().optional(),
     }),
   }),

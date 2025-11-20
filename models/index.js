@@ -4,9 +4,12 @@ module.exports = {
   contactus: require("./contactus.model"),
   vehicleBrand: require("./vehicleBrand.model"),
   vehicleBrandModel: require("./vehicleBrandModel.model"),
+  vehicleType: require("./vehicleType.model"),
   serviceCategory: require("./serviceCategory.model"),
   service: require("./service.model"),
   addon: require("./addon.model"),
   timeSlot: require("./timeslot.model"),
   serviceItem: require("./serviceItem.model"),
+  booking: require("./booking.model"),
+  order: require("./order.model"),
 };

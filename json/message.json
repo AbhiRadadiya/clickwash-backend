@@ -70,6 +70,10 @@
   "VEHICLE_MODAL_UPDATED_SUCCESSFULLY": "Vehicle Modal Updated Successfully",
   "VEHICLE_MODAL_FETCHED_SUCCESSFULLY": "Vehicle Modal Fetched Successfully",
   "VEHICLE_MODAL_DELETED_SUCCESSFULLY": "Vehicle Modal Deleted Successfully",
-  "VEHICLE_MODAL_NOT_FOUND": "Vehicle Modal Not Found"
+  "VEHICLE_MODAL_NOT_FOUND": "Vehicle Modal Not Found",
+  "VEHICLE_BRAND_FETCHED_SUCCESSFULLY": "Vehicle Brand Fetched Successfully",
+  "VEHICLE_TYPE_CREATED_SUCCESSFULLY": "Vehicle Type Created Successfully",
+  "VEHICLE_TYPE_UPDATED_SUCCESSFULLY": "Vehicle Type Updated Successfully",
+  "VEHICLE_TYPE_FETCHED_SUCCESSFULLY": "Vehicle Type Fetched Successfully"
  
 }

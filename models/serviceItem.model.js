@@ -4,6 +4,7 @@ const serviceItemSchema = new Schema(
   {
     title: { type: String, required: true },
     icon: { type: String },
+    isShowInFirst: { type: Boolean, default: false },
   },
   { timestamps: true, versionKey: false }
 );

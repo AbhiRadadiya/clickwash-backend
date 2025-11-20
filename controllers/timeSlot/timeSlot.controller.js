@@ -7,72 +7,101 @@ const { response } = require("../../helpers");
 module.exports = exports = {
   /* Create timeSlot API */
   createTimeSlot: async (req, res) => {
-    const { date, start, end } = req.body;
+    const { date, slots } = req.body;
+    const searchDate = new Date(date);
+    searchDate.setHours(0, 0, 0, 0);
 
-    // Check if time slot already exists for this date and time
-    const timeSlotExists = await DB.timeSlot
-      .findOne({
-        date: new Date(date),
-        start,
-        end,
-      })
-      .lean();
+    // Check if time slot document already exists for this date
+    let timeSlotDoc = await DB.timeSlot.findOne({
+      date: searchDate,
+    });
 
-    if (timeSlotExists) {
-      return response.DUPLICATE_VALUE({
+    if (timeSlotDoc) {
+      // Check for duplicate slots within the existing document
+      const newSlots = [];
+      for (const slot of slots) {
+        const exists = timeSlotDoc.slots.some(
+          (s) => s.start === slot.start && s.end === slot.end
+        );
+        if (!exists) {
+          newSlots.push(slot);
+        }
+      }
+
+      if (newSlots.length > 0) {
+        timeSlotDoc.slots.push(...newSlots);
+        await timeSlotDoc.save();
+      }
+
+      return response.OK({
         res,
-        message: "Time slot already exists for this date and time",
+        message: "Time slots updated successfully",
+        payload: timeSlotDoc,
+      });
+    } else {
+      // Create new document
+      const timeSlot = await DB.timeSlot.create({
+        date: searchDate,
+        slots,
+        isActive: req.body.isActive,
+      });
+      return response.OK({
+        res,
+        message: "Time slot created successfully",
+        payload: timeSlot,
       });
     }
-
-    const timeSlot = await DB.timeSlot.create(req.body);
-    return response.OK({
-      res,
-      message: "Time slot created successfully",
-      payload: timeSlot,
-    });
   },
 
   /* Bulk create time slots API */
   bulkCreateTimeSlots: async (req, res) => {
-    const { slots } = req.body;
+    const { timeSlots } = req.body;
 
-    if (!slots || !Array.isArray(slots) || slots.length === 0) {
+    if (!timeSlots || !Array.isArray(timeSlots) || timeSlots.length === 0) {
       return response.BAD_REQUEST({
         res,
-        message: "Slots array is required",
+        message: "timeSlots array is required",
       });
     }
 
-    const createdSlots = [];
-    const errors = [];
+    const results = [];
 
-    for (const slot of slots) {
-      try {
-        const exists = await DB.timeSlot
-          .findOne({
-            date: new Date(slot.date),
-            start: slot.start,
-            end: slot.end,
-          })
-          .lean();
+    for (const item of timeSlots) {
+      const { date, slots, isActive } = item;
+      const searchDate = new Date(date);
+      searchDate.setHours(0, 0, 0, 0);
 
-        if (!exists) {
-          const created = await DB.timeSlot.create(slot);
-          createdSlots.push(created);
+      let timeSlotDoc = await DB.timeSlot.findOne({ date: searchDate });
+
+      if (timeSlotDoc) {
+        const newSlots = [];
+        for (const slot of slots) {
+          const exists = timeSlotDoc.slots.some(
+            (s) => s.start === slot.start && s.end === slot.end
+          );
+          if (!exists) {
+            newSlots.push(slot);
+          }
         }
-      } catch (error) {
-        errors.push({ slot, error: error.message });
+        if (newSlots.length > 0) {
+          timeSlotDoc.slots.push(...newSlots);
+          await timeSlotDoc.save();
+        }
+        results.push(timeSlotDoc);
+      } else {
+        const created = await DB.timeSlot.create({
+          date: searchDate,
+          slots,
+          isActive,
+        });
+        results.push(created);
       }
     }
 
     return response.OK({
       res,
-      message: `${createdSlots.length} time slots created successfully`,
-      payload: {
-        created: createdSlots,
-        errors: errors.length > 0 ? errors : undefined,
-      },
+      message: "Bulk time slots processed successfully",
+      payload: results,
     });
   },
 
@@ -118,8 +147,13 @@ module.exports = exports = {
     }
 
     // Filter available slots (not fully booked)
+    // This is a basic filter to find documents that have AT LEAST ONE available slot
     if (available === "true" || available === true) {
-      query.$expr = { $lt: ["$booked", "$capacity"] };
+      query.slots = {
+        $elemMatch: {
+          $expr: { $lt: ["$booked", "$capacity"] },
+        },
+      };
     }
 
     const timeSlots = await DB.timeSlot
@@ -153,15 +187,9 @@ module.exports = exports = {
       });
     }
 
-    // Prevent reducing capacity below current bookings
-    if (
-      req.body.capacity !== undefined &&
-      req.body.capacity < timeSlotExists.booked
-    ) {
-      return response.BAD_REQUEST({
-        res,
-        message: `Cannot set capacity below current bookings (${timeSlotExists.booked})`,
-      });
+    // If updating slots, we might want to validate capacity vs booked for each slot
+    if (req.body.slots) {
+      // Logic to validate slots if needed
     }
 
     const updatedTimeSlot = await DB.timeSlot.findByIdAndUpdate(
@@ -192,11 +220,12 @@ module.exports = exports = {
       });
     }
 
-    // Check if time slot has bookings
-    if (timeSlotExists.booked > 0) {
+    // Check if any slot has bookings
+    const hasBookings = timeSlotExists.slots.some((slot) => slot.booked > 0);
+    if (hasBookings) {
       return response.BAD_REQUEST({
         res,
-        message: "Cannot delete time slot with existing bookings",
+        message: "Cannot delete time slot document with existing bookings",
       });
     }
 

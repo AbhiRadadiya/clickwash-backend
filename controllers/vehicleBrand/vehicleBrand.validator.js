@@ -1,14 +1,17 @@
 const Joi = require("joi");
 const validator = require("../../middleware/validator");
 const ObjectId = require("mongoose").Types.ObjectId;
-const {VEHICLE_TYPE} = require("../../json/enums.json");
+const { VEHICLE_TYPE } = require("../../json/enums.json");
 
 module.exports = {
   create: validator({
     body: Joi.object({
       name: Joi.string().required(),
       image: Joi.string().optional(),
-      vehicleType: Joi.string().valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE).required(),
+      isPopular: Joi.boolean().optional(),
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
+        .required(),
     }),
   }),
 
@@ -16,8 +19,12 @@ module.exports = {
     body: Joi.object({
       name: Joi.string(),
       image: Joi.string().optional(),
-      vehicleType: Joi.string().valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE),
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
+        .optional(),
+      isPopular: Joi.boolean().optional(),
     }),
+
     params: Joi.object({
       _id: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
@@ -42,7 +49,7 @@ module.exports = {
       sortBy: Joi.string(),
       sortOrder: Joi.number(),
       search: Joi.string(),
-
+      vehicleTypeId: Joi.string(),
       _id: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
         .message("Invalid ID")

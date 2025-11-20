@@ -1,18 +1,20 @@
 const messages = require("../../json/message.json");
 const DB = require("../../models");
-const { ROLE } = require("../../json/enums.json");
 const { response } = require("../../helpers");
+const {
+  ENUM: { ROLE },
+} = require("../../helpers/constant.helper");
 
 /* APIS For addon */
 module.exports = exports = {
   /* Create addon API */
   createAddon: async (req, res) => {
-    const { name, vehicleType } = req.body;
+    const { name, vehicleTypeId } = req.body;
 
     const addonExists = await DB.addon
       .findOne({
         name,
-        vehicleType,
+        vehicleTypeId,
       })
       .lean();
 
@@ -33,7 +35,7 @@ module.exports = exports = {
 
   /* Get addon API */
   getAddon: async (req, res) => {
-    let { page, limit, sortBy, sortOrder, search, vehicleType, ...query } =
+    let { page, limit, sortBy, sortOrder, search, vehicleTypeId, ...query } =
       req.query;
 
     page = parseInt(page) || 1;
@@ -47,8 +49,8 @@ module.exports = exports = {
     }
 
     // Filter by vehicle type if provided
-    if (vehicleType) {
-      query.vehicleType = vehicleType;
+    if (vehicleTypeId) {
+      query.vehicleTypeId = vehicleTypeId;
     }
 
     // Search functionality
@@ -58,6 +60,7 @@ module.exports = exports = {
 
     const addons = await DB.addon
       .find(query)
+      .populate("vehicleTypeId", "name")
       .sort({ [sortBy]: parseInt(sortOrder) })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -88,12 +91,12 @@ module.exports = exports = {
     }
 
     // Check for duplicate name if updating
-    if (req.body.name && req.body.vehicleType) {
+    if (req.body.name || req.body.vehicleTypeId) {
       const duplicate = await DB.addon
         .findOne({
           _id: { $ne: req.params._id },
-          name: req.body.name,
-          vehicleType: req.body.vehicleType || addonExists.vehicleType,
+          name: req.body.name || addonExists.name,
+          vehicleTypeId: req.body.vehicleTypeId || addonExists.vehicleTypeId,
         })
         .lean();
 

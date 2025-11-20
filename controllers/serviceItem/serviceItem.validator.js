@@ -6,6 +6,7 @@ module.exports = {
     body: Joi.object({
       title: Joi.string().required(),
       icon: Joi.string().optional().allow(""),
+      isShowInFirst: Joi.boolean().optional().default(false),
     }),
   }),
 
@@ -13,6 +14,7 @@ module.exports = {
     body: Joi.object({
       title: Joi.string().optional(),
       icon: Joi.string().optional().allow(""),
+      isShowInFirst: Joi.boolean().optional(),
     }),
     params: Joi.object({
       _id: Joi.string()
@@ -38,6 +40,7 @@ module.exports = {
       sortBy: Joi.string().optional(),
       sortOrder: Joi.number().optional(),
       search: Joi.string().optional(),
+      isShowInFirst: Joi.boolean().optional(),
       _id: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
         .message("Invalid ID")

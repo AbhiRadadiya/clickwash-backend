@@ -1,5 +1,5 @@
 const { Schema, model } = require("mongoose");
-const {VEHICLE_TYPE} = require("../json/enums.json");
+const { VEHICLE_TYPE } = require("../json/enums.json");
 
 const vehicleBrandSchema = new Schema(
   {
@@ -12,10 +12,14 @@ const vehicleBrandSchema = new Schema(
       type: String,
       default: "",
     },
-    vehicleType: {
-      type: String,
+    vehicleTypeId: {
+      type: Schema.Types.ObjectId,
+      ref: "vehicleType",
       required: true,
-      enum: [VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE],
+    },
+    isPopular: {
+      type: Boolean,
+      default: false,
     },
     isActive: {
       type: Boolean,
@@ -29,6 +33,6 @@ const vehicleBrandSchema = new Schema(
 );
 
 // Index for faster queries
-vehicleBrandSchema.index({ vehicleType: 1, isActive: 1 });
+vehicleBrandSchema.index({ vehicleTypeId: 1, isActive: 1 });
 
 module.exports = model("vehicleBrand", vehicleBrandSchema, "vehicleBrand");

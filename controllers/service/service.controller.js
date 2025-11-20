@@ -1,13 +1,15 @@
 const messages = require("../../json/message.json");
 const DB = require("../../models");
-const { ROLE, VEHICLE_TYPE } = require("../../json/enums.json");
+const {
+  ENUM: { ROLE },
+} = require("../../helpers/constant.helper");
 const { response } = require("../../helpers");
 
 /* APIS For service */
 module.exports = exports = {
   /* Create service API */
   createService: async (req, res) => {
-    const { title, categoryId, vehicleBrandId, vehicleType } = req.body;
+    const { title, categoryId, vehicleTypeId } = req.body;
 
     // Verify category exists
     const categoryExists = await DB.serviceCategory
@@ -24,27 +26,12 @@ module.exports = exports = {
       });
     }
 
-    // Verify vehicle brand exists
-    const brandExists = await DB.vehicleBrandModel
-      .findOne({
-        _id: vehicleBrandId,
-      })
-      .lean();
-
-    if (!brandExists) {
-      return response.NOT_FOUND({
-        res,
-        message: "Vehicle brand not found",
-      });
-    }
-
     // Check for duplicate service
     const serviceExists = await DB.service
       .findOne({
         title,
         categoryId,
-        vehicleBrandId,
-        vehicleType,
+        vehicleTypeId,
       })
       .lean();
 
@@ -56,21 +43,11 @@ module.exports = exports = {
       });
     }
 
-    const service = await DB.service.create(req.body);
-
-    // Populate the response
-    const populatedService = await DB.service
-      .findById(service._id)
-      .populate("categoryId", "name slug")
-      .populate("vehicleBrandId", "name")
-      .populate("includedItems", "title icon")
-      .populate("addonItems", "name price vehicleType")
-      .lean();
+    await DB.service.create(req.body);
 
     return response.OK({
       res,
       message: "Service created successfully",
-      payload: populatedService,
     });
   },
 
@@ -83,7 +60,7 @@ module.exports = exports = {
       sortOrder,
       search,
       categoryId,
-      vehicleType,
+      vehicleTypeId,
       isPopular,
       ...query
     } = req.query;
@@ -104,8 +81,8 @@ module.exports = exports = {
     }
 
     // Filter by vehicle type
-    if (vehicleType) {
-      query.vehicleType = vehicleType;
+    if (vehicleTypeId) {
+      query.vehicleTypeId = vehicleTypeId;
     }
 
     // Filter popular services
@@ -124,9 +101,9 @@ module.exports = exports = {
     const services = await DB.service
       .find(query)
       .populate("categoryId", "name slug image")
-      .populate("vehicleBrandId", "name")
       .populate("includedItems", "title icon")
-      .populate("addonItems", "name price vehicleType image")
+      .populate("addonItems", "name price vehicleTypeId image")
+      .populate("vehicleTypeId", "name")
       .sort({ [sortBy]: parseInt(sortOrder) })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -146,9 +123,9 @@ module.exports = exports = {
     const service = await DB.service
       .findById(req.params._id)
       .populate("categoryId", "name slug image")
-      .populate("vehicleBrandId", "name")
       .populate("includedItems", "title icon")
-      .populate("addonItems", "name price vehicleType image")
+      .populate("addonItems", "name price vehicleTypeId image")
+      .populate("vehicleTypeId", "name")
       .lean();
 
     if (!service) {
@@ -196,28 +173,12 @@ module.exports = exports = {
       }
     }
 
-    // Verify vehicle brand if being updated
-    if (req.body.vehicleBrandId) {
-      const brandExists = await DB.vehicleBrandModel
-        .findOne({
-          _id: req.body.vehicleBrandId,
-        })
-        .lean();
-
-      if (!brandExists) {
-        return response.NOT_FOUND({
-          res,
-          message: "Vehicle brand not found",
-        });
-      }
-    }
-
     const updatedService = await DB.service
       .findByIdAndUpdate(req.params._id, req.body, { new: true })
       .populate("categoryId", "name slug image")
-      .populate("vehicleBrandId", "name")
       .populate("includedItems", "title icon")
-      .populate("addonItems", "name price vehicleType image");
+      .populate("addonItems", "name price vehicleTypeId image")
+      .populate("vehicleTypeId", "name");
 
     return response.OK({
       res,

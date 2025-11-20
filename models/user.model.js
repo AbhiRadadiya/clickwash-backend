@@ -1,6 +1,6 @@
 const { Schema, model } = require("mongoose");
 const { logger } = require("../helpers");
-const bcrypt = require("bcryptjs");
+const { hash } = require("bcryptjs");
 
 const userSchema = new Schema(
   {
@@ -18,11 +18,11 @@ const userSchema = new Schema(
       expireAt: Date,
     },
     // Customer vehicle information
-    customerVehicle: [
+    vehicles: [
       {
-        vehicleType: {
-          type: String,
-          enum: ["four_wheeler", "bike"],
+        vehicleTypeId: {
+          type: Schema.Types.ObjectId,
+          ref: "vehicleType",
         },
         brand: {
           type: Schema.Types.ObjectId,
@@ -41,14 +41,11 @@ const userSchema = new Schema(
   { timestamps: true, versionKey: false }
 );
 
-// Encrypt password before saving (only if password exists and is modified)
 userSchema.pre("save", async function (next) {
   try {
-    if (!this.password || !this.isModified("password")) {
-      return next();
-    }
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
+    if (this.isModified("password") || this.isNew)
+      this.password = await hash(this.password, 10);
+
     next();
   } catch (error) {
     logger.error(`PRE SAVE ERROR: ${error}`);

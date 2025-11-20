@@ -10,13 +10,10 @@ module.exports = {
         .pattern(/^[0-9a-fA-F]{24}$/)
         .required()
         .messages({ "string.pattern.base": "Invalid category ID" }),
-      vehicleBrandId: Joi.string()
+      vehicleTypeId: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
         .required()
-        .messages({ "string.pattern.base": "Invalid vehicle brand ID" }),
-      vehicleType: Joi.string()
-        .valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE)
-        .required(),
+        .messages({ "string.pattern.base": "Invalid vehicle type ID" }),
       includedItems: Joi.array()
         .items(Joi.string().pattern(/^[0-9a-fA-F]{24}$/))
         .optional(),
@@ -38,11 +35,8 @@ module.exports = {
       categoryId: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
         .optional(),
-      vehicleBrandId: Joi.string()
+      vehicleTypeId: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
-        .optional(),
-      vehicleType: Joi.string()
-        .valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE)
         .optional(),
       includedItems: Joi.array()
         .items(Joi.string().pattern(/^[0-9a-fA-F]{24}$/))
@@ -88,8 +82,8 @@ module.exports = {
       categoryId: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
         .optional(),
-      vehicleType: Joi.string()
-        .valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE)
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
         .optional(),
       isPopular: Joi.boolean().optional(),
       isActive: Joi.boolean().optional(),

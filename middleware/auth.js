@@ -8,14 +8,11 @@ const jwt = require("jsonwebtoken");
 const { subscriptionHandler } = require("../helpers/common.helper");
 
 module.exports = {
-  auth: ({ isTokenRequired = true, usersAllowed = [] } = {}) => {
+  auth: ({  usersAllowed = [] } = {}) => {
     return async (req, res, next) => {
       const token = req.header("x-auth-token");
 
-      //* conditions for token
-      if (isTokenRequired && !token)
-        return response.BAD_REQUEST({ res, message: MESSAGE.TOKEN_REQUIRED });
-      if (!isTokenRequired && !token) return next();
+      console.log("token", token);
 
       let user;
       try {

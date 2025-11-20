@@ -5,37 +5,53 @@ module.exports = {
   create: validator({
     body: Joi.object({
       date: Joi.date().required(),
-      start: Joi.string()
-        .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
-        .required()
-        .messages({
-          "string.pattern.base": "Start time must be in HH:mm format",
-        }),
-      end: Joi.string()
-        .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
-        .required()
-        .messages({
-          "string.pattern.base": "End time must be in HH:mm format",
-        }),
-      capacity: Joi.number().integer().min(1).optional().default(1),
-      booked: Joi.number().integer().min(0).optional().default(0),
+      slots: Joi.array()
+        .items(
+          Joi.object({
+            start: Joi.string()
+              .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+              .required()
+              .messages({
+                "string.pattern.base": "Start time must be in HH:mm format",
+              }),
+            end: Joi.string()
+              .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+              .required()
+              .messages({
+                "string.pattern.base": "End time must be in HH:mm format",
+              }),
+            capacity: Joi.number().integer().min(1).optional().default(1),
+            booked: Joi.number().integer().min(0).optional().default(0),
+          })
+        )
+        .min(1)
+        .required(),
+      isActive: Joi.boolean().optional(),
     }),
   }),
 
   bulkCreate: validator({
     body: Joi.object({
-      slots: Joi.array()
+      timeSlots: Joi.array()
         .items(
           Joi.object({
             date: Joi.date().required(),
-            start: Joi.string()
-              .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+            slots: Joi.array()
+              .items(
+                Joi.object({
+                  start: Joi.string()
+                    .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+                    .required(),
+                  end: Joi.string()
+                    .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+                    .required(),
+                  capacity: Joi.number().integer().min(1).optional().default(1),
+                  booked: Joi.number().integer().min(0).optional().default(0),
+                })
+              )
+              .min(1)
               .required(),
-            end: Joi.string()
-              .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
-              .required(),
-            capacity: Joi.number().integer().min(1).optional().default(1),
-            booked: Joi.number().integer().min(0).optional().default(0),
+            isActive: Joi.boolean().optional(),
           })
         )
         .min(1)
@@ -46,14 +62,24 @@ module.exports = {
   update: validator({
     body: Joi.object({
       date: Joi.date().optional(),
-      start: Joi.string()
-        .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+      slots: Joi.array()
+        .items(
+          Joi.object({
+            _id: Joi.string()
+              .pattern(/^[0-9a-fA-F]{24}$/)
+              .optional(),
+            start: Joi.string()
+              .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+              .required(),
+            end: Joi.string()
+              .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
+              .required(),
+            capacity: Joi.number().integer().min(1).optional(),
+            booked: Joi.number().integer().min(0).optional(),
+          })
+        )
         .optional(),
-      end: Joi.string()
-        .pattern(/^([01]\d|2[0-3]):([0-5]\d)$/)
-        .optional(),
-      capacity: Joi.number().integer().min(1).optional(),
-      booked: Joi.number().integer().min(0).optional(),
+      isActive: Joi.boolean().optional(),
     }),
     params: Joi.object({
       _id: Joi.string()

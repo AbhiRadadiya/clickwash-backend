@@ -15,19 +15,23 @@ const vehicleBrandModel = new Schema(
       type: String,
       default: "",
     },
-    vehicleType: {
-      type: String,
-        required: true,
-        enum: ["car", "bike"],
+    vehicleTypeId: {
+      type: Schema.Types.ObjectId,
+      ref: "vehicleType",
+      required: true,
     },
     isActive: {
       type: Boolean,
       default: true,
     },
   },
-    {
-      timestamps: true,
-    }
+  {
+    timestamps: true,
+  }
 );
 
-module.exports = model("vehicleBrandModel", vehicleBrandModel, "vehicleBrandModel");
+module.exports = model(
+  "vehicleBrandModel",
+  vehicleBrandModel,
+  "vehicleBrandModel"
+);

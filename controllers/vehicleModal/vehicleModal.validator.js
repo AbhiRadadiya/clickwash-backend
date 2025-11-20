@@ -12,8 +12,8 @@ module.exports = {
         .pattern(/^[0-9a-fA-F]{24}$/)
         .message("Invalid Brand ID")
         .required(),
-      vehicleType: Joi.string()
-        .valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE)
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
         .required(),
     }),
   }),
@@ -24,7 +24,9 @@ module.exports = {
       brandId: Joi.string()
         .pattern(/^[0-9a-fA-F]{24}$/)
         .message("Invalid Brand ID"),
-      vehicleType: Joi.string().valid(VEHICLE_TYPE.CAR, VEHICLE_TYPE.BIKE),
+      vehicleTypeId: Joi.string()
+        .pattern(/^[0-9a-fA-F]{24}$/)
+        .optional(),
     }),
     params: Joi.object({
       _id: Joi.string()

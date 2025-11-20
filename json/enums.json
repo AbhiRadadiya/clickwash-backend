@@ -28,6 +28,11 @@
     "ADMIN": "admin",
     "SERVICE_PROVIDER": "service_provider"
   },
+  "ROLE": {
+    "USER": "user",
+    "ADMIN": "admin",
+    "SERVICE_PROVIDER": "service_provider"
+  },
   "FILE_TYPE": {
     "PDF": "pdf",
     "CSV": "csv"
